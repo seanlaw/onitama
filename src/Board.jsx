@@ -28,24 +28,31 @@ function Square({ at, pawn, selected, target, last, onTap }) {
   );
 }
 
-export default function Board({ game, selected, targets, onTap }) {
+function slide(board, start, end) {
+  const from = board.querySelector(`[data-at="${start}"]`);
+  const to = board.querySelector(`[data-at="${end}"]`);
+  const x = from.offsetLeft - to.offsetLeft;
+  const y = from.offsetTop - to.offsetTop;
+  const timing = { duration: 220, easing: "ease-out" };
+  to.animate({ zIndex: [1, 1] }, timing);
+  to.querySelector(".pawn").animate({ translate: [`${x}px ${y}px`, "0 0"] }, timing);
+}
+
+export default function Board({ game, turn, selected, targets, onTap }) {
   const board = useRef(null);
   const { last } = game;
-  const shown = useRef(last);
+  const shown = useRef({ turn, last });
 
-  // Slide the pawn that just moved from its old square.
+  // Slide the pawn that just moved, or slide it back when its move is undone.
   useLayoutEffect(() => {
-    if (shown.current === last) return;
-    shown.current = last;
-    if (!last?.to || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-    const from = board.current.querySelector(`[data-at="${last.from}"]`);
-    const to = board.current.querySelector(`[data-at="${last.to}"]`);
-    const x = from.offsetLeft - to.offsetLeft;
-    const y = from.offsetTop - to.offsetTop;
-    const timing = { duration: 220, easing: "ease-out" };
-    to.animate({ zIndex: [1, 1] }, timing);
-    to.querySelector(".pawn").animate({ translate: [`${x}px ${y}px`, "0 0"] }, timing);
-  }, [last]);
+    const before = shown.current;
+    shown.current = { turn, last };
+    if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    if (turn === before.turn + 1 && last.to) slide(board.current, last.from, last.to);
+    if (turn === before.turn - 1 && before.last.to) {
+      slide(board.current, before.last.to, before.last.from);
+    }
+  }, [turn, last]);
 
   return (
     <section id="board" aria-label="Board" ref={board}>

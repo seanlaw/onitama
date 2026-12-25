@@ -71,15 +71,15 @@ header {
   width: 100%;
   height: var(--bar);
   display: grid;
-  grid-template-columns: 1fr auto 1fr;
+  grid-template-columns: auto 1fr auto;
   align-items: center;
 }
 
 header button { min-height: 40px; padding: 0 6px; font-size: 15px; opacity: 0.85; }
-header button:first-child { justify-self: start; }
-header button:last-child { justify-self: end; }
+header button:disabled { opacity: 0.35; cursor: default; }
 
 #status {
+  justify-self: center;
   padding: 4px 12px;
   border-radius: 99px;
   font-size: 15px;

@@ -1,18 +1,25 @@
-// Keeps the current game on this device, so reloading the page does not lose it.
+// Keeps every turn of the current game on this device, so reloading the page loses
+// neither the game nor the chance to undo.
 
-const KEY = "onitama-game-v1";
+const KEY = "onitama-turns-v2";
+const OLD_KEY = "onitama-game-v1"; // the current position only, from before undo existed
 
-export function loadGame() {
+function read(key) {
+  return JSON.parse(localStorage.getItem(key));
+}
+
+export function loadTurns() {
   try {
-    return JSON.parse(localStorage.getItem(KEY));
+    const old = read(OLD_KEY);
+    return read(KEY) ?? (old && [old]);
   } catch {
     return null;
   }
 }
 
-export function saveGame(game) {
+export function saveTurns(turns) {
   try {
-    localStorage.setItem(KEY, JSON.stringify(game));
+    localStorage.setItem(KEY, JSON.stringify(turns));
   } catch {
     // Storage can be off or full. The game still works without it.
   }
